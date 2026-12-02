@@ -1,0 +1,25 @@
+groups:
+  - name: shop-alerts
+    rules:
+      
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{code=~"5.."}[1m]))
+            /
+          sum(rate(http_requests_total[1m]))
+            > 0.05
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx error rate is above 5%"
+          description: "{{ $value | humanizePercentage }} of all requests returned 5xx during the last minute (threshold: 5%)."
+
+     
+      - alert: QueuePileUp
+        expr: rabbitmq_detailed_queue_messages_ready{queue!~".*dlq"} > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RabbitMQ queue {{ $labels.queue }} is piling up"
+          description: "Queue {{ $labels.queue }} has had {{ $value }} messages waiting for more than 1 minute (threshold: 10)."

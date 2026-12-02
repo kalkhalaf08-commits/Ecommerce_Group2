@@ -1,0 +1,11 @@
+# Load-test mail override: workers send to Mailpit (http://localhost:8025) instead of the real SMTP server
+# Use:     docker compose -f docker-compose.yml -f docker-compose.test-mail.yml up -d --force-recreate notification-worker
+# Restore: docker compose up -d --force-recreate notification-worker
+services:
+  notification-worker:
+    environment:
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""

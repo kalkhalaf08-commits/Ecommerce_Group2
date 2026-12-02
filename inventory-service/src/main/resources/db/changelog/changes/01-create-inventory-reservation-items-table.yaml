@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261103-03-create-inventory-reservation-items
+      author: Hammoud
+      changes:
+        - createTable:
+            tableName: inventory_reservation_items
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: reservation_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_res_items_reservation_id
+                    referencedTableName: inventory_reservations
+                    referencedColumnNames: id
+              - column:
+                  name: product_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    checkConstraint: "CONSTRAINT chk_quantity CHECK (quantity > 0)"
+        - addUniqueConstraint:
+            tableName: inventory_reservation_items
+            columnNames: reservation_id, product_id
+            constraintName: uq_reservation_product
+
+        - createIndex:
+            tableName: inventory_reservation_items
+            indexName: idx_reservation_items_product
+            columns:
+              - column:
+                  name: product_id

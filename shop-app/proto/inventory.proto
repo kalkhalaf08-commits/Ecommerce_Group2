@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package inventory.v1;
+
+
+option java_multiple_files = true;
+option java_package = "com.app_syr.inventory_service.grpc.v1";
+option java_outer_classname = "InventoryProto";
+option php_namespace = "App\\Grpc\\Generated\\Inventory\\V1";
+option php_metadata_namespace = "App\\Grpc\\Generated\\Inventory\\Metadata";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service InventoryService {
+  rpc GetAvailabilityGRPC(GetAvailabilityRequestGRPC)
+      returns (GetAvailabilityResponseGRPC);
+
+  rpc ReserveStockGRPC(ReserveStockRequestGRPC)
+      returns (ReservationResponseGRPC);
+
+  rpc ConfirmReservationGRPC(ReservationRequestGRPC)
+      returns (ReservationResponseGRPC);
+
+  rpc ReleaseReservationGRPC(ReservationRequestGRPC)
+      returns (ReservationResponseGRPC);
+  rpc IncreaseStockGRPC(SetStockRequestGRPC)
+      returns (google.protobuf.Empty);
+  rpc DecreaseStockGRPC(SetStockRequestGRPC)
+      returns (google.protobuf.Empty);
+  rpc AddInventoryItemGRPC(SetStockRequestGRPC)
+      returns (google.protobuf.Empty);
+  rpc RemoveInventoryItemGRPC(RemoveInventoryItemRequestGRPC)
+      returns (google.protobuf.Empty);
+}
+
+
+message SetStockRequestGRPC {
+  string product_id = 1;
+  int64 quantity = 2;
+}
+
+message RemoveInventoryItemRequestGRPC {
+  string product_id = 1;
+}
+
+
+// ===========================
+// Availability
+// ===========================
+
+message GetAvailabilityRequestGRPC {
+  repeated string product_ids = 1;
+}
+
+message GetAvailabilityResponseGRPC {
+  repeated InventoryLevel items = 1;
+}
+
+message InventoryLevel {
+  string product_id = 1;
+  int64 on_hand = 2;
+  int64 reserved = 3;
+  int64 available = 4;
+}
+
+
+// ===========================
+// Reservation
+// ===========================
+
+message ReservationLine {
+  string product_id = 1;
+  int64 quantity = 2;
+}
+
+message ReserveStockRequestGRPC {
+  string order_id = 1;
+  string idempotency_key = 2;
+  repeated ReservationLine items = 3;
+}
+
+message ReservationRequestGRPC {
+  string reservation_id = 1;
+}
+
+message ReservationResponseGRPC {
+  string reservation_id = 1;
+  string order_id = 2;
+  ReservationState status = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+enum ReservationState {
+  RESERVATION_STATE_UNSPECIFIED = 0;
+  RESERVED = 1;
+  CONFIRMED = 2;
+  RELEASED = 3;
+  EXPIRED = 4;
+}

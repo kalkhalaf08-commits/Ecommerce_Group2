@@ -1,0 +1,302 @@
+{
+  "info": {
+    "_postman_id": "711fe303-d675-44c8-b773-8c5b6acf01e3",
+    "name": "إثبات الصلاحيات - القنوات الخاصة",
+    "description": "6 اختبارات: كل قرار يطبع جملة PASS أو FAIL في Console. شغّل المجلد بعد تعبئة المتغيرات.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "order_number_a",
+      "value": "1"
+    },
+    {
+      "key": "order_uuid_a",
+      "value": ""
+    },
+    {
+      "key": "token_a",
+      "value": ""
+    },
+    {
+      "key": "token_b",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · B يقرأ طلب A (يتوقع 403 أو 404)",
+      "item": [
+        {
+          "name": "B reads A's order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_number_a}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = [403,404].includes(code);",
+                  "console.log(ok ? '✔ PASS: تم رفض B عند قراءة طلب A' : '✘ FAIL: B قرأ طلب A - الحالة ' + code);",
+                  "pm.test('rejected', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 · A يقرأ طلبه (يتوقع 200)",
+      "item": [
+        {
+          "name": "A reads own order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/orders/{{order_number_a}}"
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = code===200;",
+                  "console.log(ok ? '✔ PASS: صاحب الطلب A قرأ طلبه' : '✘ FAIL: A لم يقرأ طلبه - الحالة ' + code);",
+                  "pm.test('allowed', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 · B يشترك في قناة طلب A (يتوقع 403)",
+      "item": [
+        {
+          "name": "B subscribes to A's order channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/broadcasting/auth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"socket_id\": \"1234.5678\", \"channel_name\": \"private-orders.{{order_uuid_a}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = code===403;",
+                  "console.log(ok ? '✔ PASS: تم رفض B عند الاشتراك في قناة طلب A' : '✘ FAIL: B اشترك في قناة طلب A - الحالة ' + code);",
+                  "pm.test('rejected', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 · A يشترك في قناة طلبه (يتوقع 200)",
+      "item": [
+        {
+          "name": "A subscribes to own order channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/broadcasting/auth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"socket_id\": \"1234.5678\", \"channel_name\": \"private-orders.{{order_uuid_a}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = code===200;",
+                  "console.log(ok ? '✔ PASS: صاحب الطلب A اشترك في قناة طلبه' : '✘ FAIL: A لم يشترك في قناة طلبه - الحالة ' + code);",
+                  "pm.test('allowed', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 · B يشترك في قناة الأدمن (يتوقع 403)",
+      "item": [
+        {
+          "name": "B subscribes to admin channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/broadcasting/auth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"socket_id\": \"1234.5678\", \"channel_name\": \"private-admin.orders\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = code===403;",
+                  "console.log(ok ? '✔ PASS: تم رفض B عند الاشتراك في قناة الأدمن' : '✘ FAIL: B اشترك في قناة الأدمن - الحالة ' + code);",
+                  "pm.test('rejected', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 · الأدمن يشترك في قناة الأدمن (يتوقع 200)",
+      "item": [
+        {
+          "name": "Admin subscribes to admin channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/broadcasting/auth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"socket_id\": \"1234.5678\", \"channel_name\": \"private-admin.orders\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "const ok = code===200;",
+                  "console.log(ok ? '✔ PASS: الأدمن اشترك في قناة الأدمن' : '✘ FAIL: الأدمن لم يشترك في قناة الأدمن - الحالة ' + code);",
+                  "pm.test('allowed', () => pm.expect(ok).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

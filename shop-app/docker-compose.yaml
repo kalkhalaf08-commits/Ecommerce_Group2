@@ -1,0 +1,128 @@
+services:
+
+  app:
+    build: .
+    container_name: e-commerce-app
+    volumes:
+      - ./:/var/www
+    # environment:
+    #   - APP_ENV=production
+    #   - APP_DEBUG=false
+    networks:
+      - backend
+
+  # 2. The Nginx Web Server
+  nginx:
+    image: nginx:alpine
+    container_name: laravel-nginx-server
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - backend
+
+  primary-main-db:
+    image: postgres:18
+    container_name: primary-main-service-db-c
+    environment:
+      POSTGRES_DB: main-service-db
+      POSTGRES_USER: main-service-db-un
+      POSTGRES_PASSWORD: main-service-db-pw
+    ports:
+      - "5433:5432"
+    command:
+        - "postgres"
+        - "-c"
+        - "listen_addresses=*"
+        - "-c"
+        - "wal_level=replica"
+        - "-c"
+        - "max_wal_senders=10"
+        - "-c"
+        - "wal_keep_size=64MB"
+        - "-c"
+        - "hot_standby=on"
+        - "-c"
+        - "max_replication_slots=10"
+    volumes:
+      - main_db_data:/var/lib/postgresql
+    networks:
+      - backend
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U main-service-db-un -d main-service-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  replica-main-db:
+    image: postgres:18
+    container_name: replica-main-service-db-c
+    depends_on:
+       primary-main-db:
+          condition: service_healthy
+    environment:
+       PGPASSWORD: "${REPLICATION_PASSWORD}"
+    command:
+        - "postgres"
+        - "-c"
+        - "listen_addresses=*"
+        - "-c"
+        - "hot_standby=on"
+
+    ports:
+      - "5434:5432"
+    volumes:
+      - replica_main_db_data:/var/lib/postgresql
+    networks:
+      - backend
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -p 5432
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - primary-main-db
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - backend
+
+
+volumes:
+  main_db_data:
+  replica_main_db_data:
+  redis_data:
+  pgadmin_data:
+
+
+networks:
+  backend:
+    external: true

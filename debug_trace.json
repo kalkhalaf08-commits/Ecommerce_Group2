@@ -1,0 +1,45 @@
+[
+  {
+    "timestamp": "2026-12-01T22:17:17.871Z",
+    "level": "INFO",
+    "service": "inventory-service",
+    "instance": "d9bb8bd5a6b4",
+    "correlation_id": "a8861497-ea5f-45ac-aa2b-f82500a4e096",
+    "logger": "com.app_syr.inventory_service.observability.CorrelationIdGrpcInterceptor",
+    "thread": "grpc-default-executor-1",
+    "message": "grpc.call.completed",
+    "context": {
+      "grpc_method": "ReserveStockGRPC",
+      "grpc_status": "OK",
+      "duration_ms": 12
+    }
+  },
+  {
+    "timestamp": "2026-12-01T22:17:17.931+00:00",
+    "level": "INFO",
+    "service": "shop-app",
+    "instance": "16b1b14ef8ed",
+    "correlation_id": "a8861497-ea5f-45ac-aa2b-f82500a4e096",
+    "channel": "local",
+    "message": "order.placed",
+    "context": {
+      "order_id": "01a233af-053c-73c9-8d4f-0ed6182a25c9",
+      "user_id": "01a228c3-90e2-71d7-9d44-81eefd7ea68d",
+      "reservation_id": "9fa40864-554a-465e-ab3d-43d0e6195465",
+      "total_amount": 0.05
+    }
+  },
+  {
+    "timestamp": "2026-12-01T22:17:18.092+00:00",
+    "level": "INFO",
+    "service": "notification-worker",
+    "instance": "59038879c174",
+    "correlation_id": "a8861497-ea5f-45ac-aa2b-f82500a4e096",
+    "channel": "local",
+    "message": "notification.order_placed.sent",
+    "context": {
+      "order_id": "01a233af-053c-73c9-8d4f-0ed6182a25c9",
+      "user_id": "01a228c3-90e2-71d7-9d44-81eefd7ea68d"
+    }
+  }
+]

@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - include:
+     file: classpath:/db/changelog/changes/01-create-inventory_items-table.yaml
+  - include:
+     file: classpath:/db/changelog/changes/01-create-inventory-reservations-table.yaml
+  - include:
+      file: classpath:/db/changelog/changes/01-create-inventory-reservation-items-table.yaml
+

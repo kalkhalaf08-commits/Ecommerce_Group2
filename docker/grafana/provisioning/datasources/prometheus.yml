@@ -1,0 +1,13 @@
+# [الطلب 6 - الجزء 2] مصدر البيانات يُنشأ تلقائياً عند تشغيل Grafana (بدون أي إعداد يدوي)
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus          # ثابت: لوحة المعلومات تشير إليه بهذا الـ uid
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s      # يطابق scrape_interval

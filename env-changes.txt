@@ -1,0 +1,31 @@
+############ (1) ملف .env في جذر المشروع (بجانب docker-compose.yml) — أضف سطراً واحداً ############
+# كلمة مرور Redis (تُمرَّر تلقائياً لحاويات Redis ولكل خدمات Laravel عبر docker-compose)
+REDIS_PASSWORD=غيّرها-إلى-كلمة-مرور-طويلة-عشوائية
+
+############ (2) ملف shop-app/.env — استبدل/أضف هذه الأسطر ############
+# --- Sessions: Redis بدل file ---
+SESSION_DRIVER=redis
+SESSION_CONNECTION=session
+SESSION_LIFETIME=120
+
+# --- Cache: المتجر الافتراضي = state (Redis لا يطرد المفاتيح) ---
+CACHE_STORE=state
+
+# --- Queue: وحّد القيمة مع docker-compose (rabbitmq) ---
+QUEUE_CONNECTION=rabbitmq
+
+# --- Redis ---
+REDIS_CLIENT=predis
+REDIS_HOST=redis
+REDIS_CACHE_HOST=redis-cache
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_CACHE_DB=1
+REDIS_SESSION_DB=2
+# REDIS_PASSWORD يأتي من docker-compose (يتفوّق على هذه القيمة)
+REDIS_PASSWORD=null
+
+# --- Logs: ملف مشترك + stderr (docker logs) ---
+LOG_CHANNEL=stack
+LOG_STACK=daily,stderr
+LOG_DAILY_DAYS=7

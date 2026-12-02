@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: inventory-service
+  main:
+    banner-mode: "off"   # Requirement 6: keep stdout 100% JSON (the banner is plain text)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/inventory-service-db}
+    username: ${SPRING_DATASOURCE_USERNAME:inventory-service-db-un}
+    password: ${SPRING_DATASOURCE_PASSWORD:inventory-service-db-pw}
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/changelog.yaml
+
+
+server:
+  port: ${PORT:8081}
+grpc:
+  server:
+    port: ${GRPC_PORT:9090}
+    address: 0.0.0.0
+    reflection: true
+logging:
+  structured:
+    format:
+      console: com.app_syr.inventory_service.logging.JsonLogFormatter   # Requirement 6: masked JSON logs
+  level:
+    org.springframework.web: DEBUG
